@@ -167,8 +167,8 @@ async def tool_agent(state):
         try:
             res = await s.tools.execute(user, name, args, ctx)
         except ApprovalRequired as ap:
-            pending = {"tool": ap.tool, "args": ap.args, "risk": ap.risk}
-            emit("tool_call", tool=name, args=ap.args, status="awaiting_human_approval")
+            pending = {"tool": ap.tool, "args": ap.tool_args, "risk": ap.risk}
+            emit("tool_call", tool=name, args=ap.tool_args, status="awaiting_human_approval")
             break
         except PermissionDenied as exc:  # LLM asked for something its role can't do -> contained here
             res = {"tool": name, "ok": False, "error_code": "forbidden", "error": str(exc)}

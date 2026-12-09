@@ -25,7 +25,7 @@ log = structlog.get_logger()
 class ApprovalRequired(Exception):
     def __init__(self, tool: str, args: dict, risk: str) -> None:
         super().__init__(f"{tool} requires human approval")
-        self.tool, self.args, self.risk = tool, args, risk
+        self.tool, self.tool_args, self.risk = tool, args, risk
 
 
 @dataclass
