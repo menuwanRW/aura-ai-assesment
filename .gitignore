@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+data/chunks.jsonl
+data/bm25.json
+data/catalog.json
+data/memory/
+data/feedback.jsonl
+data/docs/
