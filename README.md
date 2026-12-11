@@ -6,7 +6,7 @@ Architecture diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Quick start
 ```bash
-cp .env.example .env            # add ANTHROPIC_API_KEY, PINECONE_API_KEY, LANGSMITH_API_KEY
+ create env. file and add values            # add OPENAI_API_KEY, PINECONE_API_KEY, LANGSMITH_API_KEY 
 pip install -r requirements.txt
 python -m scripts.ingest        # generates 41 mock docs, builds index (+ pushes to Pinecone if key set)
 uvicorn app.main:app --port 8000
@@ -32,7 +32,7 @@ Demo users: `viewer/viewer123`, `analyst/analyst123`, `admin/admin123`.
 Follow-ups ("what about SEV1 only?") exercise session memory; "I work in payments" then a new session exercises long-term memory.
 
 ## Design decisions
-**Model selection.** Claude Sonnet for answering and RLM planning (instruction following, citation discipline, long context); Claude Haiku for routing, tool selection and RLM sub-calls (high fan-out, latency/cost). Provider is pluggable (`LLM_PROVIDER=anthropic|openai|mock`); a model-to-model fallback chain handles outages.
+**Model selection.** Claude Sonnet for answering and RLM planning (instruction following, citation discipline, long context); Claude Haiku for routing, tool selection and RLM sub-calls (high fan-out, latency/cost). Provider is pluggable (`LLM_PROVIDER=openai|mock`); a model-to-model fallback chain handles outages.
 
 **Retrieval.** Section-aware chunks -> dense (Pinecone Inference `multilingual-e5-large`) + sparse (own BM25-weighted hashed vectors, both L2-normalised so `alpha*dense + (1-alpha)*sparse` is well-scaled; `HYBRID_ALPHA`=0.6). One Pinecone **namespace per department**, queried concurrently; metadata filters for `access_level`, `document_type`, `created_int` (date range). A lightweight reranker adds term coverage and per-document diversity. Chunk text is stored in metadata for simple attribution (trade-off: larger index; production would keep text in an object store).
 
