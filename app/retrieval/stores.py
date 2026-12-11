@@ -1,8 +1,3 @@
-"""Vector store backends behind one tiny interface:  query(namespace, dense, sparse, top_k, filter) -> [Hit]
-
-PineconeStore : production. Serverless index, metric=dotproduct (required for hybrid), one namespace per department.
-LocalStore    : in-process hybrid index over the same chunks. Used for tests, offline demos and as the
-                graceful-degradation fallback when Pinecone fails."""
 from __future__ import annotations
 
 import asyncio

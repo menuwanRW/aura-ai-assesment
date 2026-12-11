@@ -1,4 +1,3 @@
-"""LangGraph nodes. Each is a specialised agent with one responsibility; they communicate only through AgentState."""
 from __future__ import annotations
 
 import json

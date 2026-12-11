@@ -1,16 +1,3 @@
-"""Conversational memory - three tiers, each with a different lifetime and risk profile:
-
- 1. Short-term  (per user+session, in RAM): last N turns verbatim -> follow-up questions, pronoun resolution.
- 2. Rolling summary (same scope): turns older than N are compacted extractively into a bounded summary
-    (no extra LLM call = no extra latency/cost; trade-off: less fluent than an LLM summary).
- 3. Long-term   (per user, JSONL on disk): stable user facts ("my team is payments") and a log of past
-    interactions (question + *document ids*, never document text) recalled by keyword overlap in later sessions.
-
-Design decisions:
- - Memory is keyed by (user, session): no cross-user leakage; long-term memory is per user only.
- - Document *content* is never stored, only ids -> a later role downgrade cannot leak previously seen text.
- - Everything written is injection-scanned first (memory-poisoning defence).
- - Graph checkpoints are per-turn (needed for human approval); conversational continuity lives HERE, not in the checkpointer."""
 from __future__ import annotations
 
 import json

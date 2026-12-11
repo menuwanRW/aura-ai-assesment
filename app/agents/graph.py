@@ -1,13 +1,3 @@
-"""LangGraph assembly.
-
-  START -> guard_input --(blocked)--> finalize
-              |
-         load_memory -> supervisor -> { retrieval_agent | research_agent (RLM) | tool_agent | response_agent }
-                          ^  each worker returns to the router (next_hop) -> next planned step, hitl_approval, or response
-         tool_agent -> hitl_approval (interrupt, only for write/admin tools) -> back to router
-         response_agent -> validator --(retry<=1)--> response_agent
-                                     \\--> memory_update -> finalize -> END
-Checkpointer is required for interrupt()/resume; one thread per turn (conversation memory lives in MemoryManager)."""
 from __future__ import annotations
 
 from langgraph.checkpoint.memory import MemorySaver

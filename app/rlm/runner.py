@@ -1,14 +1,3 @@
-"""Recursive Language Model (RLM) runner.
-
-Idea: the model never receives the corpus. It receives a *catalog summary* and writes a small Python plan that
-explores the collection with helper functions (list_documents / search / batches / llm_map / ask_sub / count_by).
-The plan runs in a restricted sandbox; each llm_map call is a sub-agent over ONE batch (bounded context) and
-ask_sub is a *recursive* call of this same runner on a narrower sub-question (department / period).
-Results are aggregated bottom-up and returned with every document that was actually consulted (for citations).
-
-Sync-plan / async-helpers bridge: the plan is ordinary blocking Python (easy for an LLM to write and to AST-check),
-so it runs in a worker thread; each helper hops back onto the event loop with run_coroutine_threadsafe.
-Guard rails: depth limit, LLM-call budget, search budget, plan timeout, sanitised retrieval, AST allow-list."""
 from __future__ import annotations
 
 import asyncio
@@ -97,15 +86,29 @@ class RLMRunner:
         for attempt_code in ([plan] if plan is FALLBACK_PLAN else [plan, FALLBACK_PLAN]):
             try:
                 await asyncio.wait_for(asyncio.to_thread(run_plan_sync, attempt_code, helpers, variables), cfg.rlm_plan_timeout_s)
+                shallow = attempt_code is not FALLBACK_PLAN and (self.budget.search == 0 or self.budget.llm == 0)
+                if shallow:
+                    outcome.clear()
+                    emit("rlm", stage="plan_too_shallow", depth=depth,
+                         reason="plan never searched or never called llm_map; using fallback plan")
+                    continue
                 if outcome:
                     break
             except Exception as exc:
                 self.errors.append(f"rlm plan failed: {type(exc).__name__}: {exc}")
                 emit("rlm", stage="plan_failed", depth=depth, error=f"{type(exc).__name__}: {exc}")
-        summary = outcome.get("summary") or "The research plan produced no findings."
-        emit("rlm", stage="done", depth=depth, documents=len(self.evidence), llm_calls=self.budget.llm, searches=self.budget.search)
-        return RLMResult(summary, outcome.get("data", {}), list(self.evidence.values()), self.errors,
-                         {"depth": depth, "llm_calls": self.budget.llm, "searches": self.budget.search})
+        # for attempt_code in ([plan] if plan is FALLBACK_PLAN else [plan, FALLBACK_PLAN]):
+        #     try:
+        #         await asyncio.wait_for(asyncio.to_thread(run_plan_sync, attempt_code, helpers, variables), cfg.rlm_plan_timeout_s)
+        #         if outcome:
+        #             break
+        #     except Exception as exc:
+        #         self.errors.append(f"rlm plan failed: {type(exc).__name__}: {exc}")
+        #         emit("rlm", stage="plan_failed", depth=depth, error=f"{type(exc).__name__}: {exc}")
+        # summary = outcome.get("summary") or "The research plan produced no findings."
+        # emit("rlm", stage="done", depth=depth, documents=len(self.evidence), llm_calls=self.budget.llm, searches=self.budget.search)
+        # return RLMResult(summary, outcome.get("data", {}), list(self.evidence.values()), self.errors,
+        #                  {"depth": depth, "llm_calls": self.budget.llm, "searches": self.budget.search})
 
     async def _plan(self, question: str, depth: int) -> str:
         user = self.s.catalog.summary(self.user)

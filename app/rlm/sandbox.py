@@ -1,9 +1,4 @@
-"""Restricted execution of LLM-generated search plans.
-
-The plan is plain Python written by the model. Before it runs we (1) parse it, (2) reject dangerous syntax via an
-AST allow-list (imports, while loops, dunder/underscore names, try/with, 'format' tricks, eval/exec...), and
-(3) exec it with a tiny builtins table and only the RLM helper functions in scope.
-PRODUCTION NOTE: this is defence-in-depth for a POC; real deployments should run plans in a container/gVisor/Firecracker."""
+"""PRODUCTION NOTE: this is defence-in-depth for a POC; real deployments should run plans in a container/gVisor/Firecracker."""
 from __future__ import annotations
 
 import ast

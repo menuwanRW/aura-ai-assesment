@@ -1,4 +1,3 @@
-"""Role-based access control: roles -> permissions (what tools) and roles -> clearance (what documents)."""
 from __future__ import annotations
 
 from enum import Enum

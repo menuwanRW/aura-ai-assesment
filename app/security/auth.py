@@ -1,5 +1,3 @@
-"""Option A: hard-coded users + roles, PBKDF2 password hashes, signed JWT bearer tokens.
-The role is NEVER read from the token - it is re-derived from the user table on every request."""
 from __future__ import annotations
 
 import hashlib

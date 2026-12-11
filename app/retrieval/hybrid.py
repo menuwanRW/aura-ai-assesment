@@ -72,7 +72,11 @@ class HybridRetriever:
                     asyncio.gather(*(backend.query(ns, dense, sp, top_k * 2, flt) for ns in namespaces)),
                     timeout=self.s.retrieval_timeout_s)
                 hits = rerank(query, [h for chunk in per_ns for h in chunk], top_k)
+                if not hits and n < len(self.backends) - 1:
+                    note = f"{backend.name} returned no results; fell back"
+                    continue
                 return SearchResult(hits, backend.name, degraded=n > 0, note=note)
+                # return SearchResult(hits, backend.name, degraded=n > 0, note=note)
             except Exception as exc:  # vendor outage, timeout, auth... -> try next backend
                 note = f"{backend.name} failed ({type(exc).__name__}); fell back"
                 log.warning("retrieval_backend_failed", backend=backend.name, error=str(exc))

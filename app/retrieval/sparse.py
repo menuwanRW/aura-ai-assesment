@@ -1,9 +1,3 @@
-"""Sparse (keyword / BM25-style) encoder.
-
-Why our own instead of a library: Pinecone hybrid search needs a *sparse vector* ({indices, values}) per chunk.
-We hash tokens into a 2^20 space and weight them with BM25 term saturation (documents) and IDF (queries).
-Both sides are L2-normalised so sparse and dense scores live on the same [0,1] scale and the convex
-combination  alpha*dense + (1-alpha)*sparse  is meaningful. The dot product of these vectors approximates BM25."""
 from __future__ import annotations
 
 import json

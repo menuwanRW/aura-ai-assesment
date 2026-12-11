@@ -1,10 +1,3 @@
-"""Guardrails: input validation, prompt-injection screening, retrieved-content sanitising, output validation.
-
-Defence in depth (documented in README):
- 1. Input layer      - normalise, length cap, injection/exfiltration/tool-abuse patterns (block vs flag).
- 2. Retrieval layer  - chunks containing instructions are quarantined; evidence is wrapped as inert <document> data.
- 3. Execution layer  - RBAC + pydantic-validated params + approval gate for writes (see app/tools/registry.py).
- 4. Output layer     - citation allow-list, canary (system-prompt leak) check, PII redaction, brand-tone check."""
 from __future__ import annotations
 
 import re

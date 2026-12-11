@@ -1,6 +1,3 @@
-"""LLM access layer: provider factory, primary->fallback model chain, JSON helper, streaming.
-Model rationale (also in README): a stronger model for planning/answering, a fast cheap model for routing, tool
-selection and RLM sub-calls (high fan-out). If the primary model errors, the other model is tried before failing."""
 from __future__ import annotations
 
 import asyncio
@@ -55,7 +52,7 @@ class LLMClient:
             return ChatAnthropic(model=model, api_key=key, temperature=0, max_tokens=1500,
                                  timeout=self.s.llm_timeout_s, max_retries=2)
         from langchain_openai import ChatOpenAI
-        return ChatOpenAI(model=model, api_key=key, temperature=0, max_tokens=1500,
+        return ChatOpenAI(model=model, api_key=key, base_url=self.s.openai_base_url or None, temperature=0, max_tokens=1500,
                           timeout=self.s.llm_timeout_s, max_retries=2)
 
     def _chain(self, fast: bool):

@@ -1,9 +1,3 @@
-"""Tool registry = the single choke point for tool execution.
-
-Every call passes through: existence check -> RBAC (permission) -> pydantic parameter validation ->
-approval gate (write tools) -> timeout -> structured result + audit log.
-The LLM only *sees* tools its role may use (least privilege), but this layer re-checks anyway, so even a
-prompt-injected or hallucinated call to a forbidden tool cannot execute."""
 from __future__ import annotations
 
 import asyncio

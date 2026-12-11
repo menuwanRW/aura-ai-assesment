@@ -1,7 +1,3 @@
-"""Simple MCP server (stdio) exposing dummy enterprise data.
-Run standalone:  python -m app.mcp_server.server
-The agent spawns it per call through app/tools/mcp_client.py (process isolation: a crash only fails one call).
-NOTE: never print to stdout here - stdout is the MCP transport."""
 from __future__ import annotations
 
 import itertools

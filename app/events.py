@@ -1,6 +1,3 @@
-"""Real-time activity events. Nodes call emit(); LangGraph's custom stream carries them to the SSE endpoint and
-from there to the Streamlit 'Agent Activity' panel. agent_node() gives every node uniform start/end events,
-timing, structured logs and *failure isolation* (an exception becomes state, not a crashed graph)."""
 from __future__ import annotations
 
 import functools

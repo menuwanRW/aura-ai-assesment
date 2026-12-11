@@ -1,4 +1,3 @@
-"""Build the corpus and (if configured) push it to Pinecone.   python -m scripts.ingest"""
 import asyncio
 
 from app.config import get_settings

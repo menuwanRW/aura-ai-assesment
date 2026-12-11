@@ -1,5 +1,3 @@
-"""Deterministic offline 'LLM' used when no API key is configured (demo, CI, tests).
-It is intentionally simple: it proves the *architecture* (routing, RLM, validation) without network access."""
 from __future__ import annotations
 
 import json
